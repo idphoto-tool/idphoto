@@ -35,6 +35,15 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .chk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;font-size:15px;cursor:pointer}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
 .chk span{color:var(--mute);font-size:13px;flex-basis:100%;padding-left:32px}
+.notice{background:light-dark(#fff1ed,#2a1a16);border-left:4px solid var(--acc);border-radius:6px;padding:10px 14px;margin:0 0 12px;font-size:15px}
+.sub a{color:var(--acc);font-weight:600}
+.steps{margin-top:40px;border-top:1px solid var(--line);padding-top:28px}
+.steps .cols{display:grid;gap:8px 28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.steps .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.steps h3{font-size:17px;margin:12px 0 4px}
+.steps ul{margin:0;padding-left:1.2em;font-size:15px}
+.steps li{margin:4px 0}
+.steps .tip{margin-top:18px}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .tip{font-size:14px;color:var(--mute);margin:0}
 .tip b{color:var(--acc);font-weight:600}
@@ -53,7 +62,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 <body>
 <main class="band">
 <h1>證件照列印檔</h1>
-<p class="sub">給小米便攜相片印表機 Pro（2×3 吋相紙）。選一張照片、對好位置，就會做出 1 吋×2 和 2 吋×2 兩張列印檔。照片只在你的手機裡處理，不會上傳。</p>
+<p class="notice"><b>注意：</b>本網頁的列印檔尺寸僅適用於<b>小米便攜相片印表機 Pro</b>（2×3 吋熱昇華相紙）。其他印表機或相紙尺寸印出來的大小會不正確。</p>
+<p class="sub">選一張照片、對好位置，就會做出 1 吋×2 和 2 吋×2 兩張列印檔。照片只在你的手機裡處理，不會上傳。第一次使用？<a href="#steps">看使用步驟</a></p>
 
 <div class="grid">
 <section>
@@ -100,6 +110,48 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
   </div>
 </section>
 </div>
+
+<section class="steps" id="steps">
+  <h2>使用步驟</h2>
+  <div class="cols">
+    <div>
+      <h3>1. 拍照</h3>
+      <ul>
+        <li>站在<b>白色或淺色牆面</b>前，光線均勻、臉上不要有陰影。</li>
+        <li>用後鏡頭的 <b>2x 或 3x</b> 拍，臉比較不會變形；可以請人幫忙或用自拍計時。</li>
+        <li>頭和肩膀上下左右都要<b>留一些空間</b>，不要拍太滿，之後才有空間調整。</li>
+        <li>不需要先在「照片」App 裁切，直接用原始照片即可。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>2. 對好位置</h3>
+      <ul>
+        <li>按<b>「選擇照片」</b>，從相簿選照片。</li>
+        <li>用手指拖曳移動、雙指縮放，讓<b>頭頂碰到上面的紅虛線</b>、<b>下巴碰到下面的紅虛線</b>，臉的中線對準中間直線。</li>
+        <li>頭有點歪的話，拉「轉正」調整。</li>
+        <li>視需要勾選「加剪裁虛線框」和「照片留白邊框」。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>3. 產生並儲存</h3>
+      <ul>
+        <li>按<b>「產生列印檔」</b>，會做出 1 吋×2 和 2 吋×2 兩張。</li>
+        <li>按每張圖下方的<b>「儲存到手機」</b>，在選單中選<b>「儲存影像」</b>存進相簿。1 吋和 2 吋要各按一次。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>4. 列印與裁切</h3>
+      <ul>
+        <li>打開<b>米家 App</b> → 小米便攜相片印表機 Pro → 選剛存的圖。</li>
+        <li>列印設定：<b>不要加相框、關掉浮水印</b>，濾鏡選原色。</li>
+        <li>印好後沿相紙虛線撕掉白邊，再沿<b>剪裁虛線框</b>剪下（沒加虛線就對準四角記號）。</li>
+        <li>2 吋照是橫放的，剪下後轉正即可。</li>
+        <li>第一張先用尺量：1 吋應為 <b>28×35 mm</b>，2 吋應為 <b>35×45 mm</b>。</li>
+      </ul>
+    </div>
+  </div>
+  <p class="tip">提醒：護照、身分證等正式證件對照片有嚴格規定，部分單位可能不接受自行列印的照片，送件前請先確認。</p>
+</section>
 </main>
 
 <script>
