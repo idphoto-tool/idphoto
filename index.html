@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>證件照列印檔</title>
+<style>
+/* VOICE: 冷靜、清楚，像照相館櫃台的操作說明
+   IDEA: 證件照取景框＋相紙排版樣張
+   PICTURE: 取景框本身（可拖曳、縮放），下方是 2×3 吋相紙成品
+   COLOUR and TYPE: 白底、深墨字、橘紅色參考線；系統中文字體
+   LAYOUT: 單欄；寬螢幕時取景框與成品並排 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#5c616b,#a4a9b3);--line:light-dark(#e3e5e9,#2a2d33);--acc:#e0482b;--card:light-dark(#f5f6f8,#1b1d22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1100px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-size:19px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 20px}
+.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.frame{position:relative;width:min(100%,380px);aspect-ratio:4/5;margin:0 auto;background:var(--card);border-radius:6px;overflow:hidden;touch-action:none;cursor:grab;outline:2px solid var(--ink)}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%}
+.frame svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px;font-size:15px}
+.ctl{width:min(100%,380px);margin:16px auto 0;display:grid;gap:12px}
+label.row{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;align-items:center;gap:10px;font-size:15px}
+label.row output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:10px;border:0;font:600 16px/1 inherit;background:var(--ink);color:var(--bg);cursor:pointer;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink);outline:1.5px solid var(--line)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
+.chk span{color:var(--mute);font-size:13px;flex-basis:100%;padding-left:32px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.tip{font-size:14px;color:var(--mute);margin:0}
+.tip b{color:var(--acc);font-weight:600}
+.outs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.out{margin:0}
+.out img{display:block;width:100%;border-radius:4px;box-shadow:0 1px 0 var(--line),0 6px 20px rgba(0,0,0,.12);-webkit-touch-callout:default}
+.out figcaption{font-size:14px;margin-top:8px}
+.out .save{width:100%;margin-top:10px;min-height:44px;font-size:15px}
+.out figcaption span{display:block;color:var(--mute);font-size:13px}
+.note{background:var(--card);border-radius:10px;padding:14px 16px;font-size:15px;margin-top:20px}
+.note ol{margin:6px 0 0;padding-left:1.3em}
+.ph{aspect-ratio:2/3;border:1.5px dashed var(--line);border-radius:4px;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center;padding:10px}
+@media(prefers-reduced-motion:no-preference){.out img{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<main class="band">
+<h1>證件照列印檔</h1>
+<p class="sub">給小米便攜相片印表機 Pro（2×3 吋相紙）。選一張照片、對好位置，就會做出 1 吋×2 和 2 吋×2 兩張列印檔。照片只在你的手機裡處理，不會上傳。</p>
+
+<div class="grid">
+<section>
+  <div class="frame" id="frame">
+    <canvas id="ed"></canvas>
+    <svg viewBox="0 0 80 100" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="0" y1="10" x2="80" y2="10" stroke="#e0482b" stroke-width=".4" stroke-dasharray="2 1.5"/>
+      <line x1="0" y1="85" x2="80" y2="85" stroke="#e0482b" stroke-width=".4" stroke-dasharray="2 1.5"/>
+      <line x1="40" y1="0" x2="40" y2="100" stroke="#e0482b" stroke-width=".3" stroke-dasharray="1 2" opacity=".7"/>
+      <ellipse cx="40" cy="47.5" rx="20" ry="37.5" fill="none" stroke="#fff" stroke-width=".5" opacity=".85"/>
+    </svg>
+    <div class="empty" id="empty">先按下面的「選擇照片」</div>
+  </div>
+  <div class="ctl">
+    <label class="btn" for="file">選擇照片</label>
+    <input type="file" id="file" accept="image/*">
+    <p class="tip">用手指拖曳照片移動位置、雙指縮放。讓<b>頭頂碰到上面的虛線</b>、<b>下巴碰到下面的虛線</b>，臉的中線對準直線。</p>
+    <label class="row">縮放<input type="range" id="zoom" min="0.5" max="4" step="0.01" value="1"><output id="zv">100%</output></label>
+    <label class="row">轉正<input type="range" id="rot" min="-15" max="15" step="0.5" value="0"><output id="rv">0°</output></label>
+    <label class="chk"><input type="checkbox" id="dash" checked> 加剪裁虛線框<span>（沿虛線剪就是正確尺寸；不勾就只在四角留裁切記號）</span></label>
+    <label class="chk"><input type="checkbox" id="edge"> 照片留白邊框<span>（在虛線內留約 1mm 白邊，照片內容會稍微縮小）</span></label>
+    <div class="btns">
+      <button class="btn ghost" id="reset" type="button">重設位置</button>
+      <button class="btn" id="make" type="button">產生列印檔</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>列印檔</h2>
+  <div class="outs" id="outs">
+    <div class="ph">1 吋 ×2<br>（2.8×3.5 cm）</div>
+    <div class="ph">2 吋 ×2<br>（3.5×4.5 cm，橫放）</div>
+  </div>
+  <p class="tip" id="smsg" role="status" style="margin-top:10px"></p>
+  <div class="note">
+    <strong>存到手機並列印</strong>
+    <ol>
+      <li>按圖片下方的<b>「儲存到手機」</b>，在跳出的選單選<b>「儲存影像」</b>。</li>
+      <li>打開米家 App → 印表機 → 選這張圖，<b>不要加相框、關掉浮水印</b>，濾鏡選原色。</li>
+      <li>印好後撕掉相紙白邊，沿著<b>虛線框</b>剪下；沒加虛線的話，對準四角的裁切記號剪。</li>
+    </ol>
+    <p class="tip" style="margin-top:8px">第一張先用尺量：1 吋應為 28×35 mm，2 吋應為 35×45 mm。</p>
+  </div>
+</section>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const frame=$('frame'),ed=$('ed'),zoom=$('zoom'),rot=$('rot');
+let img=null,st={x:0,y:0,z:1,r:0};
+const pts=new Map();let pinch=null;
+
+// 以「取景框高度＝1」為單位：x,y 是照片中心偏移，z 縮放，r 角度
+function drawCell(ctx,X,Y,W,H){
+  ctx.save();
+  ctx.beginPath();ctx.rect(X,Y,W,H);ctx.clip();
+  ctx.fillStyle='#fff';ctx.fillRect(X,Y,W,H);
+  if(img){
+    const k0=Math.max(0.8/img.width,1/img.height);
+    ctx.translate(X+W/2+st.x*H,Y+H/2+st.y*H);
+    ctx.rotate(st.r*Math.PI/180);
+    const s=k0*st.z*H;ctx.scale(s,s);
+    ctx.drawImage(img,-img.width/2,-img.height/2);
+  }
+  ctx.restore();
+}
+function render(){
+  const r=frame.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  ed.width=Math.round(r.width*d);ed.height=Math.round(r.height*d);
+  drawCell(ed.getContext('2d'),0,0,ed.width,ed.height);
+  $('zv').textContent=Math.round(st.z*100)+'%';
+  $('rv').textContent=st.r+'°';
+}
+const ro=new ResizeObserver(render);ro.observe(frame);
+
+$('file').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const im=new Image();
+  im.onload=()=>{img=im;$('empty').hidden=true;reset()};
+  im.onerror=()=>{$('empty').textContent='這張照片讀不出來，請換一張試試'};
+  im.src=URL.createObjectURL(f);
+});
+function reset(){st={x:0,y:0,z:1,r:0};zoom.value=1;rot.value=0;render()}
+$('reset').addEventListener('click',reset);
+zoom.addEventListener('input',()=>{st.z=+zoom.value;render()});
+rot.addEventListener('input',()=>{st.r=+rot.value;render()});
+
+frame.addEventListener('pointerdown',e=>{
+  if(!img)return;frame.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:st.z}}
+});
+frame.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;
+  const p=pts.get(e.pointerId),H=frame.clientHeight;
+  if(pts.size===1){st.x+=(e.clientX-p.x)/H;st.y+=(e.clientY-p.y)/H}
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2&&pinch){
+    const [a,b]=[...pts.values()];
+    st.z=Math.min(4,Math.max(0.5,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));
+    zoom.value=st.z;
+  }
+  render();
+});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};
+frame.addEventListener('pointerup',up);frame.addEventListener('pointercancel',up);
+frame.addEventListener('wheel',e=>{if(!img)return;e.preventDefault();st.z=Math.min(4,Math.max(0.5,st.z*(e.deltaY<0?1.04:0.96)));zoom.value=st.z;render()},{passive:false});
+
+// 2×3 吋 @313dpi = 626×939；1 吋 345×431、2 吋 431×555
+// 橫放：以中心 (cx,cy) 把 W×H 的照片轉 90° 放上去
+function drawRot(ctx,cx,cy,W,H){ctx.save();ctx.translate(cx,cy);ctx.rotate(-Math.PI/2);drawCell(ctx,-W/2,-H/2,W,H);ctx.restore()}
+// 不留框邊時：白底，在每張照片四角外側畫裁切記號
+function marks(x,X,Y,W,H){
+  const g=4,L=14;x.strokeStyle='#9a9a9a';x.lineWidth=1.5;x.beginPath();
+  [[X,Y,-1,-1],[X+W,Y,1,-1],[X,Y+H,-1,1],[X+W,Y+H,1,1]].forEach(([px,py,sx,sy])=>{
+    x.moveTo(px+sx*g,py);x.lineTo(px+sx*(g+L),py);
+    x.moveTo(px,py+sy*g);x.lineTo(px,py+sy*(g+L));
+  });
+  x.stroke();
+}
+function sheet(cells,rots=[]){
+  // 白邊框：在剪裁範圍「內」留約 1mm 白邊，照片內容縮進去
+  const b=$('edge').checked?12:0,dash=$('dash').checked;
+  const c=document.createElement('canvas');c.width=626;c.height=939;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,626,939);
+  cells.forEach(([X,Y,W,H])=>drawCell(x,X+b,Y+b,W-2*b,H-2*b));
+  rots.forEach(([cx,cy,W,H])=>drawRot(x,cx,cy,W-2*b,H-2*b));
+  const rects=cells.map(([X,Y,W,H])=>[X,Y,W,H]).concat(rots.map(([cx,cy,W,H])=>[cx-H/2,cy-W/2,H,W]));
+  if(dash){
+    // 虛線畫在剪裁範圍外側，剪掉虛線不會吃到照片或白邊
+    x.save();x.strokeStyle='#666';x.lineWidth=1.5;x.setLineDash([7,5]);
+    rects.forEach(([X,Y,W,H])=>x.strokeRect(X-1.25,Y-1.25,W+2.5,H+2.5));
+    x.restore();
+  }else rects.forEach(r=>marks(x,...r));
+  return c.toDataURL('image/jpeg',0.95);
+}
+let made=false;
+$('edge').addEventListener('change',()=>{if(made)make(false)});
+$('dash').addEventListener('change',()=>{if(made)make(false)});
+$('make').addEventListener('click',()=>make(true));
+function make(scroll){
+  if(!img){$('empty').textContent='請先選一張照片';return}
+  made=true;
+  const one=sheet([[140,31,345,431],[140,477,345,431]]);
+  const two=sheet([],[[313,248,431,555],[313,691,431,555]]);
+  files={one,two};
+  const sv='<button class="btn save" type="button" data-k="KEY">儲存到手機</button>';
+  $('outs').innerHTML=
+    '<figure class="out"><img alt="1 吋證件照兩張的列印檔" src="'+one+'"><figcaption>1 吋 ×2<span>2.8×3.5 cm</span></figcaption>'+sv.replace('KEY','one')+'</figure>'+
+    '<figure class="out"><img alt="2 吋證件照兩張（橫放）的列印檔" src="'+two+'"><figcaption>2 吋 ×2<span>3.5×4.5 cm，橫放，剪下後轉正</span></figcaption>'+sv.replace('KEY','two')+'</figure>';
+  if(scroll)$('outs').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// 儲存：用系統分享選單（iPhone 選「儲存影像」）
+let files={};
+const names={one:'證件照_1吋x2.jpg',two:'證件照_2吋x2.jpg'};
+function toBytes(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+const msg=t=>{$('smsg').textContent=t};
+$('outs').addEventListener('click',async e=>{
+  const b=e.target.closest('.save');if(!b)return;
+  const k=b.dataset.k,file=new File([toBytes(files[k])],names[k],{type:'image/jpeg'});
+  // iPhone：開分享選單 → 選「儲存影像」；不支援時改成直接下載
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});msg('若已選「儲存影像」，列印檔就在相簿裡了。')}
+    catch(err){if(err&&err.name==='AbortError')msg('已取消儲存。');else msg('無法開啟分享選單，請長按圖片儲存。')}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=names[k];
+  document.body.appendChild(a);a.click();a.remove();
+  msg('已下載。');
+});
+}
+</script>
+</body>
+</html>
