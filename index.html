@@ -232,8 +232,9 @@ function marks(x,X,Y,W,H){
 function sheet(cells,rots=[]){
   // 白邊框：在剪裁範圍「內」留約 1mm 白邊，照片內容縮進去
   const b=$('edge').checked?12:0,dash=$('dash').checked;
-  const c=document.createElement('canvas');c.width=626;c.height=939;
-  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,626,939);
+  // 輸出 1040×1560（米家 App 建議的最低像素），座標仍以 626×939 為單位再整體放大
+  const c=document.createElement('canvas');c.width=1040;c.height=1560;
+  const x=c.getContext('2d');x.scale(1040/626,1560/939);x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,626,939);
   cells.forEach(([X,Y,W,H])=>drawCell(x,X+b,Y+b,W-2*b,H-2*b));
   rots.forEach(([cx,cy,W,H])=>drawRot(x,cx,cy,W-2*b,H-2*b));
   const rects=cells.map(([X,Y,W,H])=>[X,Y,W,H]).concat(rots.map(([cx,cy,W,H])=>[cx-H/2,cy-W/2,H,W]));
